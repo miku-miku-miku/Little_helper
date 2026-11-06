@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>图文编辑并复制</title>
+<style>
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: #f5f6f8;
+    padding: 24px;
+  }
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 10px;
+    padding: 16px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  }
+  .toolbar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 34px;
+    padding: 0 14px;
+    border: 1px solid #d0d5dd;
+    border-radius: 6px;
+    background: #fff;
+    color: #333;
+    font-size: 14px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .btn:hover {
+    border-color: #409eff;
+    color: #409eff;
+  }
+  .btn.primary {
+    background: #409eff;
+    border-color: #409eff;
+    color: #fff;
+  }
+  .btn.primary:hover {
+    background: #66b1ff;
+    color: #fff;
+  }
+  #editor {
+    min-height: 180px;
+    max-height: 420px;
+    overflow-y: auto;
+    border: 1px solid #d0d5dd;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 15px;
+    line-height: 1.6;
+    outline: none;
+    word-break: break-word;
+  }
+  #editor:focus {
+    border-color: #409eff;
+    box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.15);
+  }
+  #editor:empty::before {
+    content: attr(data-placeholder);
+    color: #aaa;
+    pointer-events: none;
+  }
+  #editor img {
+    max-width: 100%;
+    display: block;
+    margin: 8px 0;
+    border-radius: 6px;
+  }
+  .toast {
+    position: fixed;
+    left: 50%;
+    top: 30px;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.78);
+    color: #fff;
+    padding: 8px 18px;
+    border-radius: 6px;
+    font-size: 14px;
+    opacity: 0;
+    transition: opacity 0.25s;
+    pointer-events: none;
+  }
+  .toast.show {
+    opacity: 1;
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="toolbar">
+      <label class="btn">
+        插入图片
+        <input type="file" id="filePicker" accept="image/*" hidden />
+      </label>
+      <button class="btn primary" id="copyBtn">复制内容</button>
+    </div>
+    <div
+      id="editor"
+      contenteditable="true"
+      data-placeholder="在这里输入文字，也可以粘贴图片、拖入图片……"
+    ></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+  const editor = document.getElementById('editor');
+  const filePicker = document.getElementById('filePicker');
+  const copyBtn = document.getElementById('copyBtn');
+  const toastEl = document.getElementById('toast');
+
+  /* ---------- 提示 ---------- */
+  let toastTimer = null;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1600);
+  }
+
+  /* ---------- 在光标处插入节点 ---------- */
+  function insertNodeAtCursor(node) {
+    editor.focus();
+    const sel = window.getSelection();
+    // 光标不在编辑区里，就直接追加到末尾
+    if (!sel.rangeCount || !editor.contains(sel.anchorNode)) {
+      editor.appendChild(node);
+      return;
+    }
+    const range = sel.getRangeAt(0);
+    range.deleteContents();
+    range.insertNode(node);
+    // 把光标放到插入内容后面
+    range.setStartAfter(node);
+    range.collapse(true);
+    sel.removeAllRanges();
+    sel.addRange(range);
+  }
+
+  /* ---------- 把图片文件插入编辑区 ---------- */
+  function insertImageFile(file) {
+    if (!file || !file.type.startsWith('image/')) return;
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = document.createElement('img');
+      img.src = e.target.result; // base64 data URL
+      img.alt = '图片';
+      insertNodeAtCursor(img);
+
+      // 图片后面补一个换行，方便继续输入文字
+      const br = document.createElement('div');
+      br.innerHTML = '<br>';
+      insertNodeAtCursor(br);
+    };
+    reader.readAsDataURL(file);
+  }
+
+  /* ---------- 选择文件插入 ---------- */
+  filePicker.addEventListener('change', () => {
+    insertImageFile(filePicker.files[0]);
+    filePicker.value = ''; // 允许重复选同一张图
+  });
+
+  /* ---------- 粘贴：如果剪贴板里有图片，就插入图片 ---------- */
+  editor.addEventListener('paste', (e) => {
+    const files = Array.from(e.clipboardData?.files || []);
+    const image = files.find((f) => f.type.startsWith('image/'));
+    if (image) {
+      e.preventDefault();
+      insertImageFile(image);
+      return;
+    }
+    // 没有图片就保留浏览器默认的文字粘贴行为
+  });
+
+  /* ---------- 拖拽图片进来 ---------- */
+  editor.addEventListener('drop', (e) => {
+    const files = Array.from(e.dataTransfer?.files || []);
+    const image = files.find((f) => f.type.startsWith('image/'));
+    if (image) {
+      e.preventDefault();
+      insertImageFile(image);
+    }
+  });
+
+  /* ---------- 复制：文字 + 图片 ---------- */
+  async function copyContent() {
+    const html = editor.innerHTML;
+    const text = editor.innerText;
+
+    const hasText = text.trim().length > 0;
+    const hasImage = editor.querySelector('img') !== null;
+    if (!hasText && !hasImage) {
+      toast('内容为空，没什么可复制的');
+      return;
+    }
+
+    // 优先使用 Clipboard API 写入 text/html + text/plain
+    if (navigator.clipboard && window.ClipboardItem) {
+      try {
+        const item = new ClipboardItem({
+          'text/html': new Blob([html], { type: 'text/html' }),
+          'text/plain': new Blob([text], { type: 'text/plain' }),
+        });
+        await navigator.clipboard.write([item]);
+        toast('已复制（文字 + 图片）');
+        return;
+      } catch (err) {
+        console.warn('ClipboardItem 复制失败，尝试降级方案', err);
+      }
+    }
+
+    // 降级：选中编辑区内容，用 execCommand 复制
+    try {
+      const sel = window.getSelection();
+      const range = document.createRange();
+      range.selectNodeContents(editor);
+      sel.removeAllRanges();
+      sel.addRange(range);
+      const ok = document.execCommand('copy');
+      sel.removeAllRanges();
+      toast(ok ? '已复制' : '复制失败，请手动选中后 Ctrl+C');
+    } catch (err) {
+      console.error(err);
+      toast('复制失败，请手动选中后 Ctrl+C');
+    }
+  }
+
+  copyBtn.addEventListener('click', copyContent);
+</script>
+</body>
+</html>

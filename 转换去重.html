@@ -226,6 +226,40 @@
                 text-align: center;
             }
         }
+		
+		.symbol-input {
+		    width: 70px;
+		    height: 44px;
+		    padding: 0 10px;
+		    border: 1px solid #ced4da;
+		    border-radius: 8px;
+		    font-size: 1rem;
+		    text-align: center;
+		    transition: border-color 0.3s ease;
+		}
+		
+		.symbol-input:focus {
+		    outline: none;
+		    border-color: #3498db;
+		    box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+		}
+		
+		.symbol-btn {
+		    background: #f39c12;
+		    color: white;
+		}
+		
+		.symbol-btn:hover {
+		    background: #e67e22;
+		    transform: translateY(-2px);
+		    box-shadow: 0 4px 8px rgba(230, 126, 34, 0.2);
+		}
+		@media (max-width: 768px) {
+		    /* 原有内容保留，追加下面这行 */
+		    .symbol-input {
+		        width: 100%;
+		    }
+		}
     </style>
 </head>
 <body>
@@ -246,6 +280,8 @@
             <button class="table-btn" onclick="convertToTable()">转换成表格形式</button>
             <button class="copy-btn" onclick="copyResult()">复制转换结果</button>
             <button class="clear-btn" onclick="clearAll()">清空内容</button>
+			<button class="symbol-btn" onclick="clearSymbolPrefix()">切割数据</button>
+			<input type="text" id="symbolInput" value="*" placeholder="切割符" title="要清除的符号，默认为 *" class="symbol-input" />
             <!-- 悬浮气泡容器 -->
             <div id="toast" class="toast"></div>
         </div>
@@ -413,7 +449,63 @@
             document.getElementById('statsBox').style.display = 'none';
             showToast('已清空所有内容');
         }
-
+		
+		// 新增：按指定符号清除前缀，只保留符号后面的内容
+		// 按指定符号清除前缀：每次只去掉第一个符号及其之前的内容
+		function clearSymbolPrefix() {
+		    const inputEl = document.getElementById('inputOrder');
+		    const input = inputEl.value.trim();
+		
+		    if (!input) {
+		        showToast('请先粘贴需要处理的订单号！');
+		        return;
+		    }
+		
+		    // 读取符号，空值默认 *
+		    const symbol = (document.getElementById('symbolInput').value ).trim();
+		    if (!symbol) {
+		        showToast('请输入要清除的符号');
+		        return;
+		    }
+		
+		    // 按逗号、换行、空格分割（和原有逻辑一致）
+		    const orderList = input.split(/[,|\n|\r\n|\s]/)
+		        .map(order => order.trim())
+		        .filter(order => order);
+		
+		    let changedCount = 0;
+		
+		    // 每条编码只处理一次：找到第一个符号，切掉符号及之前的内容
+		    const filteredList = orderList.map(code => {
+		        const idx = code.indexOf(symbol);
+		        if (idx >= 0) {
+		            changedCount++;
+		            return code.slice(idx + symbol.length).trim();
+		        }
+		        return code;
+		    }).filter(code => code); // 处理后为空的丢掉
+		
+		    if (changedCount === 0) {
+		        showToast(`未发现包含“${symbol}”的编码`);
+		        return;
+		    }
+		
+		    // 写回输入框，方便再点一次继续清除
+		    inputEl.value = filteredList.join(',');
+		
+		    // 输出区直接展示本次处理后的结果（按逗号连接）
+		    document.getElementById('outputOrder').value = filteredList.join(',');
+		
+		    // 更新统计
+		    document.getElementById('beforeCount').textContent = orderList.length;
+		    document.getElementById('afterCount').textContent = new Set(filteredList).size;
+		    document.getElementById('uniqueOnceCount').textContent = 0;
+		    document.getElementById('tableCount').textContent = 0;
+		    document.getElementById('statsBox').style.display = 'block';
+		
+		    showToast(`本次清除了 ${changedCount} 条编码的前缀，剩余 ${filteredList.length} 条`);
+		}
+		
         // 原有：悬浮气泡提示函数
         function showToast(message) {
             const toast = document.getElementById('toast');
@@ -425,6 +517,7 @@
                 toast.classList.remove('show');
             }, 2000);
         }
+		
     </script>
 </body>
 </html>
