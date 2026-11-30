@@ -93,9 +93,53 @@
   .toast.show {
     opacity: 1;
   }
+  /* 外层容器：弹性布局，两端对齐 */
+  .header-flex {
+  	display: flex;
+  	justify-content: space-between; /* 两端对齐 */
+  	align-items: stretch; /* 让按钮的高度撑满整个 div，显得更“融入” */
+  	width: 100%;
+  }
+  
+  /* 标题占 80% */
+  .header-flex .title {
+  	width: 80%;
+  	margin: 0; /* 清除 h3 自带的外边距 */
+  	display: flex;
+  	align-items: center; /* 让文字垂直居中 */
+  }
+  
+  /* 竖排按钮样式 */
+  .vertical-btn {
+  	width: 18%;
+  	/* 核心：文字竖排模式（从上到下） */
+  	writing-mode: vertical-rl; 
+  	text-orientation: upright; /* 让中文字符保持直立，不会歪倒 */
+  	letter-spacing: 3px; /* 字间距 */
+  	
+  	border: none;
+  	background-color: transparent; /* 背景透明，看起来完全融入 */
+  	color: #999;
+  	font-size: 12px;
+  	cursor: pointer;
+  	border-radius: 4px;
+  	transition: all 0.2s ease;
+  }
+  
+  /* 鼠标悬停时的效果，让它看起来是个可点击的按钮 */
+  .vertical-btn:hover {
+  	background-color: #f0f0f0;
+  	color: #2CB8AE; /* 变成你主题的青绿色 */
+  }
 </style>
 </head>
 <body>
+	<div style="display: flex; justify-content: space-between; align-items: stretch; width: 100%;">
+		<h3 class="title" id="titleZT" style="width: 80%; margin: 0; display: flex; align-items: center;">请刷新页面!</h3>
+		<button id="sideBtn" style="width: 18%; border: none; background-color: transparent; color: #999; cursor: pointer; writing-mode: vertical-rl; letter-spacing: 3px; border-radius: 4px; font-size: 12px; padding: 5px 0; transition: all 0.2s;">
+			操作按钮
+		</button>
+	</div>
   <div class="wrap">
     <div class="toolbar">
       <label class="btn">
