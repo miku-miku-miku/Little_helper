@@ -63,12 +63,13 @@ function showResult(content, type) { // 显示结果到富文本框
 
 // --- 日志记录函数 ---
 // qysh: 税号, fjh: 分机号, dpmc: 店铺名称, resultMsg: 返回的文本, isSuccess: true/false
-function addLogRecord(qysh, fjh, dpmc, resultMsg, isSuccess) {
+function addLogRecord(xh,qysh, fjh, dpmc, resultMsg, isSuccess) {
     const tbody = document.querySelector('#logTable tbody');
     // 如果没有找到表格，说明没渲染出来，直接返回
     if (!tbody) return;
     const tr = document.createElement('tr');
     // 安全处理空值
+	 const safexh = xh || '0';
     const safeQysh = qysh || '-';
     const safeFjh = fjh || '-';
     const safeDpmc = dpmc || '-';
@@ -78,6 +79,7 @@ function addLogRecord(qysh, fjh, dpmc, resultMsg, isSuccess) {
         ? `<span class="status-icon status-success" title="成功">✓</span>` 
         : `<span class="status-icon status-error" title="失败">×</span>`;
     tr.innerHTML = `
+	 <td title="${safeQysh}">${safexh}</td>
         <td title="${safeQysh}">${safeQysh}</td>
         <td>${safeFjh}</td>
         <td title="${safeDpmc}">${safeDpmc}</td>
@@ -100,7 +102,7 @@ document.getElementById('clearLogBtn')?.addEventListener('click', function() {
 
 async function gettoken(){
 	const data={
-		UserName:"SHDRT",
+		UserName:"JIKEYUN",
 		Password1:"Aa@12345"
 	}
 	const user=await sendRequest("https://51dzfp.cn/NEWKP/LOGIN/GetToken",data);
@@ -108,7 +110,7 @@ async function gettoken(){
 	showResult(user.ID+"token已经获取到","s");
 }
 
-async function updateDPToken(objA){//转换查询到的店铺信息用于修改
+async function updateDPToken(objA,dp){//转换查询到的店铺信息用于修改
 	    const objB = {};
 	    for (let key in objA) {
 	        // 如果原本的 key 就是小写 'id'，直接跳过（丢弃 179610... 那个）
@@ -121,15 +123,16 @@ async function updateDPToken(objA){//转换查询到的店铺信息用于修改
 		objB.dpwy=newDPtoken;
 		if(nowstatus==0){
 			showResult("6---"+"测试不修改店铺\n");
+			addLogRecord(dps,objB.qysh, objB.spid, objB.dpmc,"测试",true)
 			return;
 		}else{
 			const apiUrlV = 'https://51dzfp.cn/NEWKP/DSKP/ZJDP';
 			const responseData = await sendRequest(apiUrlV, objB);
 			showResult("6---"+objB.dpmc+'店铺token修改结果:' + responseData.Message+"-----------\n", 's');
 			if(responseData.Message=="保存成功"){
-				addLogRecord(objB.qysh, objB.spid, objB.dpmc, responseData.Message,true)
+				addLogRecord(dps,objB.qysh, objB.spid, objB.dpmc, responseData.Message,true)
 			}else{
-				addLogRecord(objB.qysh, objB.spid, objB.dpmc, responseData.Message,false)
+				addLogRecord(dps,objB.qysh, objB.spid, objB.dpmc, responseData.Message,false)
 			}
 			
 		}
@@ -145,7 +148,7 @@ async function selectdp(dplist){
 			jkydp++;
 			dps++;
 			showResult("5---"+"已经找到一个吉客云店铺： <!--"+dplist[dp].DPMC+"--!>");
-			await updateDPToken(dplist[dp]);
+			await updateDPToken(dplist[dp],dp);
 		}
 		if(jkydp==0&&dp+1==dplist.length){
 			showResult("5---"+"该主体下没有找到吉客云店铺");
@@ -179,14 +182,14 @@ async function updateToken(qyshs) {
 				}
 				
             } else {
-                showResult("3---"+i+" 税号下未查询到分机，请检查权限或公司","e");
+                showResult("3---"+i+" 税号下未查询到分机，请检查当前账号下是否有该公司","e");
             }
         } catch (error) {
             showResult(i+" 请求失败: "+error.message,'s');
         }
 		
     }
-    showResult("所有税号查询完毕！");
+    showResult("所有税号查询完毕！共计修改店铺 "+dps+" 个","s");
 }
 
 async function getqysh(type){
