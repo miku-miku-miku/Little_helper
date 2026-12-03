@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+	<meta charset="utf-8">
+	<title>接口调试工具</title>
+	<style>
+		/* 基础重置 */
+		* {
+		    box-sizing: border-box;
+		    margin: 0;
+		    padding: 0;
+		}
+		body {
+		    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+		    background: #f0f4f8;
+		    color: #333;
+		    padding: 20px;
+		    display: flex;
+		    justify-content: center;
+		    align-items: flex-start;
+		    min-height: 100vh;
+		}
+		
+		/* 主容器卡片 */
+		.container {
+		    width: 100%;
+		    max-width: 600px;
+		    background: #ffffff;
+		    border-radius: 12px;
+		    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+		    padding: 25px;
+		    animation: fadeIn 0.4s ease-out;
+		}
+		
+		/* 顶部信息展示区 */
+		.info-box {
+		    background: #f8fafc;
+		    border: 1px solid #e2e8f0;
+		    border-radius: 8px;
+		    padding: 15px;
+		    margin-bottom: 20px;
+		    font-size: 14px;
+		    line-height: 1.6;
+		}
+		.info-label {
+		    color: #64748b;
+		    font-weight: bold;
+		    margin-right: 10px;
+		}
+		#nowtoken {
+		    font-family: Consolas, Monaco, monospace;
+		    color: #2CB8AE; 
+		    word-break: break-all;
+		}
+		
+		/* ================= 表单布局核心 ================= */
+		.form-group {
+		    margin-bottom: 20px;
+		    display: flex;
+		    flex-direction: column; /* 让标题行和输入框垂直排布 */
+		    gap: 8px; /* 标题和输入框的间距 */
+		}
+		
+		/* 标题 + 按钮的一行（两端对齐） */
+		.form-header {
+		    display: flex;
+		    justify-content: space-between; /* 左边靠左，右边靠右 */
+		    align-items: center; /* 垂直居中对齐 */
+		}
+		
+		.form-header label, .result-group label {
+		    font-size: 14px;
+		    color: #475569;
+		    font-weight: 600;
+		}
+		
+		/* 输入框通用样式 */
+		.text-input, .tax-input, #bwk {
+		    width: 100%;
+		    border: 1px solid #cbd5e1;
+		    border-radius: 6px;
+		    font-size: 14px;
+		    outline: none;
+		    transition: all 0.2s;
+		    background-color: #fafbfc;
+		}
+		
+		/* 单行输入框高度修复 */
+		.text-input {
+		    height: 38px;
+		    padding: 0 12px; /* 上下不需要 padding，用 height 撑起，防止文字被切 */
+		}
+		
+		/* 多行输入框 */
+		.tax-input {
+		    min-height: 100px;
+		    padding: 12px;
+		    resize: vertical;
+		    line-height: 1.5;
+		}
+		#bwk {
+		    height: 300px;
+		    padding: 12px;
+		    font-family: Consolas, Monaco, monospace;
+		    line-height: 1.5;
+		    resize: vertical;
+		}
+		
+		/* 焦点效果 */
+		.text-input:focus, .tax-input:focus, #bwk:focus {
+		    border-color: #2CB8AE;
+		    box-shadow: 0 0 0 3px rgba(44, 184, 174, 0.15);
+		    background-color: #ffffff;
+		}
+		
+		/* ================= 右侧按钮美化 ================= */
+		.rightbutton {
+		    /* 去掉了 margin-left: auto，因为外层 flex 已经处理了 */
+		    height: 28px;
+		    padding: 0 15px;
+		    border: 1px solid #cbd5e1;
+		    border-radius: 4px;
+		    background-color: #ffffff;
+		    color: #475569;
+		    font-size: 13px;
+		    cursor: pointer;
+		    transition: all 0.2s;
+		    font-weight: 500;
+		}
+		.rightbutton:hover {
+		    border-color: #2CB8AE;
+		    color: #2CB8AE;
+		    background-color: rgba(44, 184, 174, 0.05);
+		}
+		.rightbutton:active {
+		    transform: scale(0.96);
+		}
+		
+		@keyframes fadeIn {
+		    from { opacity: 0; transform: translateY(10px); }
+		    to { opacity: 1; transform: translateY(0); }
+		}
+		/* ================= 日志记录表格 ================= */
+		.log-container {
+		    margin-top: 20px;
+		    border-top: 1px dashed #dcdfe6;
+		    padding-top: 15px;
+		}
+		
+		.log-header {
+		    display: flex;
+		    justify-content: space-between;
+		    align-items: center;
+		    margin-bottom: 10px;
+		}
+		
+		.log-header h4 {
+		    margin: 0;
+		    font-size: 14px;
+		    color: #333;
+		}
+		
+		/* 限制表格高度，内容多了可以滚动 */
+		.log-table-wrapper {
+		    max-height: 200px; 
+		    overflow-y: auto;
+		    border: 1px solid #ebeef5;
+		    border-radius: 6px;
+		    background: rgba(255, 255, 255, 0.7);
+		}
+		
+		.log-table {
+		    width: 100%;
+		    border-collapse: collapse;
+		    font-size: 12px;
+		}
+		
+		.log-table th, .log-table td {
+		    padding: 8px 6px;
+		    text-align: left;
+		    border-bottom: 1px solid #ebeef5;
+		    white-space: nowrap;
+		    overflow: hidden;
+		    text-overflow: ellipsis; /* 超出部分显示省略号 */
+		}
+		
+		.log-table th {
+		    background: #f8f9fa;
+		    color: #666;
+		    font-weight: bold;
+		    position: sticky;
+		    top: 0;
+		    z-index: 1;
+		}
+		
+		/* 鼠标悬浮行高亮 */
+		.log-table tbody tr:hover {
+		    background-color: rgba(44, 184, 174, 0.05);
+		}
+		
+		/* 成功（绿√）和失败（红×）的样式 */
+		.status-icon {
+		    display: inline-block;
+		    width: 20px;
+		    height: 20px;
+		    line-height: 20px;
+		    text-align: center;
+		    border-radius: 50%;
+		    font-weight: bold;
+		    color: white;
+		    font-size: 12px;
+		}
+		
+		.status-success {
+		    background-color: #20c997; /* 绿色 */
+		}
+		
+		.status-error {
+		    background-color: #ff4d4f; /* 红色 */
+		}
+		
+		/* 自定义滚动条更好看 */
+		.log-table-wrapper::-webkit-scrollbar {
+		    width: 6px;
+		}
+		.log-table-wrapper::-webkit-scrollbar-thumb {
+		    background: #c0c4cc;
+		    border-radius: 3px;
+		}
+	</style>
+</head>
+<body>
+
+	<div class="container">
+		<!-- 信息展示区 -->
+		<div class="info-box">
+			<div>
+				<span class="info-label">当前Token:</span>
+				<span id="nowtoken">未获取到Token</span>
+			</div>
+		</div>
+		
+		<!-- Token更新区 -->
+		<div class="form-group">
+			<!-- 独立的第一行：左侧文字，右侧按钮 -->
+			<div class="form-header">
+				<label>请输入新的 Token</label>
+				<button id="gx" onclick="getqysh(1)" class="rightbutton" >更新</button>
+			</div>
+			<!-- 独立的第二行：输入框 -->
+			<input id="tokentext" class="text-input" placeholder="可以先输入税号测试一下后再更新">
+		</div>
+	
+		<!-- 输入区 -->
+		<div class="form-group">
+			<div class="form-header">
+				<label>请输入税号 (支持多行输入)</label>
+				<button id="test" onclick="getqysh(0)" class="rightbutton">测试</button>
+			</div>
+			<textarea id="taxInput" class="tax-input" rows="4" placeholder="税号之间换行或用空格隔开...&#10;例如：&#10;914419002AKTARMP2W&#10;91441900XXXXXXXXXX"></textarea>
+		</div>
+	
+		<!-- 结果区 -->
+		<div class="result-group">
+			<label for="bwk">接口返回报文</label>
+			<textarea id="bwk" readonly>这里是接口返回报文...</textarea>
+		</div>
+		<div class="log-container">
+		    <div class="log-header">
+		        <h4>操作记录</h4>
+		        <button id="clearLogBtn" class="btn-small" style="background-color: #999; font-size: 12px; padding: 0 10px;">清空</button>
+		    </div>
+		    <div class="log-table-wrapper">
+		        <table class="log-table" id="logTable">
+		            <thead>
+		                <tr>
+		                    <th width="25%">税号</th>
+		                    <th width="15%">分机号</th>
+		                    <th width="20%">店铺名称</th>
+		                    <th width="30%">返回结果</th>
+		                    <th width="10%" style="text-align: center;">结果</th>
+		                </tr>
+		            </thead>
+		            <tbody>
+		                <!-- JS 动态生成记录 -->
+		            </tbody>
+		        </table>
+		    </div>
+		</div>
+	</div>
+	
+	<!-- 日志记录表格 -->
+	
+
+	<script src="JKY.js"></script>
+	<script src="jquery-3.7.1.min.js"></script>
+	<!-- 红豆面包
+	我不记得我是在哪个作品里面留意到这个面包了，只是在恰好对其有些印象的时候，又恰好在超市里面碰到了这么一款，而它的价格又恰好是我这个穷学生能买的起的，不多想，我便全款拿下两个。
+	从超市走大约五公里后回到宿舍，我便慌忙拆开包装，想要尝尝它的味道。它的外表很普通，只是相当常见的，圆润的一块软软的饼，由中心蔓延开的一圈棕色就是它唯一的点缀，我小心翼翼将其掰开，里面是满满的红豆沙，一口下去，甜蜜丰盈我的心房
+	它的味道只有两层，一层是面包胚的柔软，一层是豆沙的绵密，算不上特别甜，但豆沙却给的非常慷慨，无论是是从任何一个角度下口，都能吃到豆沙，吃上半块，只消喝一口水就能恢复口腔的平静，却又勾起我心中的欲火，片刻便把那剩下半块也给吃了
+	其实曾经吃过的甜点虽不多，曾让我魂牵梦绕的，也有朋友曾送给我的一份慕斯，那份口感至今让我苦苦追寻，却再没找到过，可红豆面包，却是我常常想吃就能吃得到的，在无数个周末，我与舍友一同漫步在安静的绿道旁，从郊区的学校走到超市，买下一周的食物储备，其中自然少不了便宜好吃的红豆面包，那边是我曾所拥有的最简单的期待
+	当年的学生已经长大成人，而清贫仍然伴随着我，可我始终不曾忘怀红豆面包所带给我的普通又简单的美好。现在在超市，也经常能看到红豆面包，我也乐意买下来，不论是豆沙的，还是有着完整红豆的，即便与记忆中有所不同，但一口咬下，总是柔软包围着我，带着些许幸福的回忆，让我将这这生活的苦一同咽下，混杂在胃里消化后成为我继续生活的力量
+	 -->
+</body>
+</html>
