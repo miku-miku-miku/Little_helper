@@ -31,6 +31,213 @@ $(function(){
 					 $("#authLink").val(result.data.sqwz);
 				})
 				updateOrderLink()
+				
+				const canvas = document.getElementById('wave-canvas');
+						 const ctx = canvas.getContext('2d');
+						 let canvasWidth = window.innerWidth;
+						 let canvasHeight = canvas.offsetHeight;
+						 
+						 // 初始化 Canvas 尺寸（适配窗口）
+						 function resizeCanvas() {
+						     canvasWidth = window.innerWidth;
+						     canvas.height = canvasHeight;
+						     canvas.width = canvasWidth;
+						 }
+						 resizeCanvas();
+						 window.addEventListener('resize', resizeCanvas);
+						 
+						 // 波浪配置（可调整参数）
+						 const waves = [
+						     { y: canvasHeight * 0.6, amplitude: 15, speed: 0.004, color: 'rgba(120, 200, 255, 0.8)' },
+						     { y: canvasHeight * 0.8, amplitude: 10, speed: 0.001, color: 'rgba(0, 85, 255, 0.6)' },
+						     { y: canvasHeight * 0.7, amplitude: 25, speed: 0.006, color: 'rgba(80, 180, 255, 0.6)' },
+						 ];
+						 
+						 // 海鸥类
+						 class Seagull {
+						     constructor() {
+						         this.reset();
+						     }
+						 
+						     reset() {
+						         // 随机初始位置和方向
+						         this.direction = -1; // 1: 向右, -1: 向左
+						         this.x = this.direction === 1 ? -50 : canvasWidth + 50;
+						         this.y = Math.random() * (canvasHeight * 0.4);
+						         this.size = 15 + Math.random() * 10;
+						         this.speed = (1 + Math.random() * 2) * this.direction; // 速度包含方向
+						         this.angle = 0;
+						         this.angleSpeed = 0.1 + Math.random() * 0.1;
+						     }
+						 
+						     update() {
+						         // 移动逻辑 - 使用固定方向移动
+						         this.x += this.speed;
+						         
+						         // 超出边界后重置
+						         if (this.x < -50 || this.x > canvasWidth + 50) {
+						             this.reset();
+						         }
+						 
+						         // 翅膀煽动动画
+						         this.angle += this.angleSpeed;
+						     }
+						 
+						     draw() {
+						         ctx.save();
+						         ctx.translate(this.x, this.y);
+						         
+						         // 根据移动方向翻转
+						         if (this.direction === -1) {
+						             ctx.scale(-1, 1);
+						         }
+						 
+						         // 绘制海鸥身体
+						         ctx.fillStyle = 'rgba(221, 221, 221, 0.8)';
+						         ctx.beginPath();
+						         ctx.ellipse(0, 0, this.size * 0.3, this.size * 0.2, 0, 0, Math.PI * 2);
+						         ctx.fill();
+						 
+						         // 绘制翅膀
+						         const wingAngle = Math.sin(this.angle) * 0.5;
+						         ctx.beginPath();
+						         ctx.moveTo(0, 0);
+						         ctx.lineTo(this.size * 0.8, this.size * wingAngle);
+						         ctx.lineTo(this.size * 0.3, this.size * 0.1);
+						         ctx.closePath();
+						         ctx.fill();
+						 
+						         // 绘制头部和嘴
+						         ctx.beginPath();
+						         ctx.arc(this.size * 0.3, 0, this.size * 0.2, 0, Math.PI * 2);
+						         ctx.fill();
+						         
+						         ctx.fillStyle = 'orange';
+						         ctx.beginPath();
+						         ctx.moveTo(this.size * 0.5, 0);
+						         ctx.lineTo(this.size * 0.7, this.size * -0.05);
+						         ctx.lineTo(this.size * 0.5, this.size * 0.05);
+						         ctx.closePath();
+						         ctx.fill();
+						 
+						         ctx.restore();
+						     }
+						 }
+						 
+						 // 鱼类
+						 class Fish {
+						     constructor() {
+						         this.reset();
+						     }
+						 
+						     reset() {
+						         // 随机初始位置和方向
+						         this.direction =  -1; // 1: 向右, -1: 向左
+						         this.x = this.direction === 1 ? -50 : canvasWidth + 50;
+						         this.y = canvasHeight * 0.6 + Math.random() * (canvasHeight * 0.9);
+						         this.size = 10 + Math.random() * 15;
+						         this.speed = (0.5 + Math.random() * 1.5) * this.direction; // 速度包含方向
+						         this.angle = 0;
+						         this.angleSpeed = 0.15 + Math.random() * 0.15;
+						     }
+						 
+						     update() {
+						         // 移动逻辑 - 使用固定方向移动
+						         this.x += this.speed;
+						         
+						         // 超出边界后重置
+						         if (this.x < -50 || this.x > canvasWidth + 50) {
+						             this.reset();
+						         }
+						 
+						         // 鱼鳍摆动动画
+						         this.angle += this.angleSpeed;
+						     }
+						 
+						     draw() {
+						         ctx.save();
+						         ctx.translate(this.x, this.y);
+						         
+						         // 根据移动方向翻转
+						         if (this.direction === -1) {
+						             ctx.scale(-1, 1);
+						         }
+						 
+						         // 绘制鱼身体
+						         ctx.fillStyle = 'rgba(255, 165, 0, 0.8)';
+						         ctx.beginPath();
+						         ctx.ellipse(0, 0, this.size * 0.6, this.size * 0.3, 0, 0, Math.PI * 2);
+						         ctx.fill();
+						 
+						         // 绘制鱼尾
+						         ctx.beginPath();
+						         ctx.moveTo(this.size * 0.6, 0);
+						         ctx.lineTo(this.size * 0.9, this.size * -0.2);
+						         ctx.lineTo(this.size * 0.9, this.size * 0.2);
+						         ctx.closePath();
+						         ctx.fill();
+						 
+						         // 绘制鱼鳍
+						         const finAngle = Math.sin(this.angle) * 0.3;
+						         ctx.beginPath();
+						         ctx.moveTo(this.size * -0.2, 0);
+						         ctx.lineTo(this.size * 0.2, this.size * (finAngle - 0.3));
+						         ctx.lineTo(this.size * 0.1, 0);
+						         ctx.closePath();
+						         ctx.fill();
+						 
+						         // 绘制眼睛
+						         ctx.fillStyle = 'black';
+						         ctx.beginPath();
+						         ctx.arc(this.size * 0.3, 0, this.size * 0.08, 0, Math.PI * 2);
+						         ctx.fill();
+						 
+						         ctx.restore();
+						     }
+						 }
+						 
+						 // 创建多个海鸥和鱼
+						 const seagulls = Array(3).fill().map(() => new Seagull());
+						 const fishes = Array(4).fill().map(() => new Fish());
+						 
+						 // 绘制所有元素
+						 function drawAll() {
+						     ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+						 
+						     // 绘制海浪
+						     waves.forEach(wave => {
+						         ctx.beginPath();
+						         ctx.moveTo(0, wave.y);
+						 
+						         for (let x = 0; x < canvasWidth; x++) {
+						             const y = wave.y + Math.sin(x * 0.01 + Date.now() * wave.speed) * wave.amplitude;
+						             ctx.lineTo(x, y);
+						         }
+						 
+						         ctx.lineTo(canvasWidth, canvasHeight);
+						         ctx.lineTo(0, canvasHeight);
+						         ctx.closePath();
+						         ctx.fillStyle = wave.color;
+						         ctx.fill();
+						     });
+						 
+						     // 绘制海鸥
+						     seagulls.forEach(seagull => {
+						         seagull.update();
+						         seagull.draw();
+						     });
+						 
+						     // 绘制鱼
+						     fishes.forEach(fish => {
+						         fish.update();
+						         fish.draw();
+						     });
+						 
+						     requestAnimationFrame(drawAll);
+						 }
+						 
+						 // 启动动画
+						 drawAll();
 			})
 			function getnewdpxx(){
 				localStorage.setItem("pt",$("#globalPlatform option:selected").text());
@@ -384,35 +591,6 @@ $(function(){
             document.getElementById('copyOrderBtn').addEventListener('click', () => copyResult('orderResult', 'orderMessage'));
             document.getElementById('clearOrderBtn').addEventListener('click', () => clearForm('order'));
             
-            // 添加生成表格按钮事件（从订购话术传递参数到表格）
-            document.getElementById('generateTableFromOrderBtn').addEventListener('click', function() {
-                // 获取全局平台和店铺名称
-                const orderPlatformKey = document.getElementById('globalPlatform').value;
-                const shopName = document.getElementById('globalShopName').value.trim();
-                
-                if (!orderPlatformKey) {
-                    showMessage(document.getElementById('orderMessage'), '请先选择平台', 'error');
-                    return;
-                }
-                
-                if (!shopName) {
-                    showMessage(document.getElementById('orderMessage'), '请先输入店铺名称', 'error');
-                    return;
-                }
-                
-                // 切换到表格标签页
-                document.querySelector('[data-target="tableTab"]').click();
-            });
-            
-            // 回车键触发
-            document.getElementById('authLink').addEventListener('keyup', e => e.key === 'Enter' && generateAuthScript());
-            document.getElementById('globalShopName').addEventListener('keyup', e => {
-                if (e.key === 'Enter') {
-                    const activeTab = document.querySelector('.main-tab.bg-indigo-600').getAttribute('data-target');
-                    if (activeTab === 'authTab') generateAuthScript();
-                    if (activeTab === 'orderTab') generateOrderScript();
-                }
-            });
 
             // 表格生成模块
             const orderForm = document.getElementById('orderForm');
@@ -425,38 +603,30 @@ $(function(){
                 // 获取表单输入值
                 const customerName = document.getElementById('customerName').value || ''; // 允许为空
                 const ownership = document.getElementById('ownership').value || ''; // 归属信息
-                
                 // 获取全局选择的平台和店铺名称
                 const platformKey = document.getElementById('globalPlatform').value;
                 const shopName = document.getElementById('globalShopName').value.trim();
-                
                 // 校验必填项
                 if (!platformKey) {
                     showMessage(document.getElementById('tableMessage'), '请在左侧选择平台', 'error');
                     return;
                 }
-                
                 if (!shopName) {
                     showMessage(document.getElementById('tableMessage'), '请在左侧输入店铺名称', 'error');
                     return;
                 }
-                
                 // 获取平台显示名称
                 const platformType = PLATFORMS[platformKey].name;
-                
                 // 获取设置的默认值
                 const settings = getSettings();
                 const defaultApplicant = settings.defaultApplicant || '';
                 const defaultPayer = settings.defaultPayer || '';
-
                 // 获取自动计算的出帐金额（无"元"单位）
                 const amount = PRICE_MAP[platformType] || "";
                 // 获取今天日期
                 const today = getTodayDate();
-
                 // 清空表格中已有的行（只保留最新一行）
                 orderTableBody.innerHTML = '';
-
                 // 创建新表格行
                 const newRow = document.createElement('tr');
                 newRow.className = "hover:bg-gray-50";
@@ -746,211 +916,3 @@ $(function(){
             const date = new Date();
             return date.toISOString().split('T')[0];
         }
-		
-
-const canvas = document.getElementById('wave-canvas');
-		 const ctx = canvas.getContext('2d');
-		 let canvasWidth = window.innerWidth;
-		 let canvasHeight = canvas.offsetHeight;
-		 
-		 // 初始化 Canvas 尺寸（适配窗口）
-		 function resizeCanvas() {
-		     canvasWidth = window.innerWidth;
-		     canvas.height = canvasHeight;
-		     canvas.width = canvasWidth;
-		 }
-		 resizeCanvas();
-		 window.addEventListener('resize', resizeCanvas);
-		 
-		 // 波浪配置（可调整参数）
-		 const waves = [
-		     { y: canvasHeight * 0.6, amplitude: 15, speed: 0.004, color: 'rgba(120, 200, 255, 0.8)' },
-		     { y: canvasHeight * 0.8, amplitude: 10, speed: 0.001, color: 'rgba(0, 85, 255, 0.6)' },
-		     { y: canvasHeight * 0.7, amplitude: 25, speed: 0.006, color: 'rgba(80, 180, 255, 0.6)' },
-		 ];
-		 
-		 // 海鸥类
-		 class Seagull {
-		     constructor() {
-		         this.reset();
-		     }
-		 
-		     reset() {
-		         // 随机初始位置和方向
-		         this.direction = -1; // 1: 向右, -1: 向左
-		         this.x = this.direction === 1 ? -50 : canvasWidth + 50;
-		         this.y = Math.random() * (canvasHeight * 0.4);
-		         this.size = 15 + Math.random() * 10;
-		         this.speed = (1 + Math.random() * 2) * this.direction; // 速度包含方向
-		         this.angle = 0;
-		         this.angleSpeed = 0.1 + Math.random() * 0.1;
-		     }
-		 
-		     update() {
-		         // 移动逻辑 - 使用固定方向移动
-		         this.x += this.speed;
-		         
-		         // 超出边界后重置
-		         if (this.x < -50 || this.x > canvasWidth + 50) {
-		             this.reset();
-		         }
-		 
-		         // 翅膀煽动动画
-		         this.angle += this.angleSpeed;
-		     }
-		 
-		     draw() {
-		         ctx.save();
-		         ctx.translate(this.x, this.y);
-		         
-		         // 根据移动方向翻转
-		         if (this.direction === -1) {
-		             ctx.scale(-1, 1);
-		         }
-		 
-		         // 绘制海鸥身体
-		         ctx.fillStyle = 'rgba(221, 221, 221, 0.8)';
-		         ctx.beginPath();
-		         ctx.ellipse(0, 0, this.size * 0.3, this.size * 0.2, 0, 0, Math.PI * 2);
-		         ctx.fill();
-		 
-		         // 绘制翅膀
-		         const wingAngle = Math.sin(this.angle) * 0.5;
-		         ctx.beginPath();
-		         ctx.moveTo(0, 0);
-		         ctx.lineTo(this.size * 0.8, this.size * wingAngle);
-		         ctx.lineTo(this.size * 0.3, this.size * 0.1);
-		         ctx.closePath();
-		         ctx.fill();
-		 
-		         // 绘制头部和嘴
-		         ctx.beginPath();
-		         ctx.arc(this.size * 0.3, 0, this.size * 0.2, 0, Math.PI * 2);
-		         ctx.fill();
-		         
-		         ctx.fillStyle = 'orange';
-		         ctx.beginPath();
-		         ctx.moveTo(this.size * 0.5, 0);
-		         ctx.lineTo(this.size * 0.7, this.size * -0.05);
-		         ctx.lineTo(this.size * 0.5, this.size * 0.05);
-		         ctx.closePath();
-		         ctx.fill();
-		 
-		         ctx.restore();
-		     }
-		 }
-		 
-		 // 鱼类
-		 class Fish {
-		     constructor() {
-		         this.reset();
-		     }
-		 
-		     reset() {
-		         // 随机初始位置和方向
-		         this.direction =  -1; // 1: 向右, -1: 向左
-		         this.x = this.direction === 1 ? -50 : canvasWidth + 50;
-		         this.y = canvasHeight * 0.6 + Math.random() * (canvasHeight * 0.9);
-		         this.size = 10 + Math.random() * 15;
-		         this.speed = (0.5 + Math.random() * 1.5) * this.direction; // 速度包含方向
-		         this.angle = 0;
-		         this.angleSpeed = 0.15 + Math.random() * 0.15;
-		     }
-		 
-		     update() {
-		         // 移动逻辑 - 使用固定方向移动
-		         this.x += this.speed;
-		         
-		         // 超出边界后重置
-		         if (this.x < -50 || this.x > canvasWidth + 50) {
-		             this.reset();
-		         }
-		 
-		         // 鱼鳍摆动动画
-		         this.angle += this.angleSpeed;
-		     }
-		 
-		     draw() {
-		         ctx.save();
-		         ctx.translate(this.x, this.y);
-		         
-		         // 根据移动方向翻转
-		         if (this.direction === -1) {
-		             ctx.scale(-1, 1);
-		         }
-		 
-		         // 绘制鱼身体
-		         ctx.fillStyle = 'rgba(255, 165, 0, 0.8)';
-		         ctx.beginPath();
-		         ctx.ellipse(0, 0, this.size * 0.6, this.size * 0.3, 0, 0, Math.PI * 2);
-		         ctx.fill();
-		 
-		         // 绘制鱼尾
-		         ctx.beginPath();
-		         ctx.moveTo(this.size * 0.6, 0);
-		         ctx.lineTo(this.size * 0.9, this.size * -0.2);
-		         ctx.lineTo(this.size * 0.9, this.size * 0.2);
-		         ctx.closePath();
-		         ctx.fill();
-		 
-		         // 绘制鱼鳍
-		         const finAngle = Math.sin(this.angle) * 0.3;
-		         ctx.beginPath();
-		         ctx.moveTo(this.size * -0.2, 0);
-		         ctx.lineTo(this.size * 0.2, this.size * (finAngle - 0.3));
-		         ctx.lineTo(this.size * 0.1, 0);
-		         ctx.closePath();
-		         ctx.fill();
-		 
-		         // 绘制眼睛
-		         ctx.fillStyle = 'black';
-		         ctx.beginPath();
-		         ctx.arc(this.size * 0.3, 0, this.size * 0.08, 0, Math.PI * 2);
-		         ctx.fill();
-		 
-		         ctx.restore();
-		     }
-		 }
-		 
-		 // 创建多个海鸥和鱼
-		 const seagulls = Array(3).fill().map(() => new Seagull());
-		 const fishes = Array(4).fill().map(() => new Fish());
-		 
-		 // 绘制所有元素
-		 function drawAll() {
-		     ctx.clearRect(0, 0, canvasWidth, canvasHeight);
-		 
-		     // 绘制海浪
-		     waves.forEach(wave => {
-		         ctx.beginPath();
-		         ctx.moveTo(0, wave.y);
-		 
-		         for (let x = 0; x < canvasWidth; x++) {
-		             const y = wave.y + Math.sin(x * 0.01 + Date.now() * wave.speed) * wave.amplitude;
-		             ctx.lineTo(x, y);
-		         }
-		 
-		         ctx.lineTo(canvasWidth, canvasHeight);
-		         ctx.lineTo(0, canvasHeight);
-		         ctx.closePath();
-		         ctx.fillStyle = wave.color;
-		         ctx.fill();
-		     });
-		 
-		     // 绘制海鸥
-		     seagulls.forEach(seagull => {
-		         seagull.update();
-		         seagull.draw();
-		     });
-		 
-		     // 绘制鱼
-		     fishes.forEach(fish => {
-		         fish.update();
-		         fish.draw();
-		     });
-		 
-		     requestAnimationFrame(drawAll);
-		 }
-		 
-		 // 启动动画
-		 drawAll();

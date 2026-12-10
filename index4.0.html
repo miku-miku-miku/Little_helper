@@ -6,48 +6,61 @@
 		<title>电商工具整合平台</title>
 		<style>
 			.table-container {
-            overflow-x: auto;
-            margin-top: 20px;
-        }
-        table {
-            border-collapse: collapse;
-            width: 100%;
-            min-width: 1200px;
-        }
-		body {
-		    margin: 0;
-		    min-height: 100vh;
-		}
-        .small-input {
-            width: 120px;
-            padding: 2px 4px;
-            font-size: 12px;
-        }
-        .small-btn {
-            padding: 2px 6px;
-            font-size: 12px;
-        }
-		
-		
-		#wave-canvas {
-			opacity:0;
-			position: fixed;
-			bottom: 0;
-			left: 0;
-			width: 100%;
-			height: 120px; /* 海浪高度 */
-			z-index: -1;
-		}
-		#yzs{
-			opacity:0;
-			position: fixed;
-			bottom: -10px;
-			left: -30px;
-			width: 15%;
-			height: 30%;
-			z-index: -1;
-		}
-    </style>
+				overflow-x: auto;
+				margin-top: 20px;
+			}
+
+			table {
+				border-collapse: collapse;
+				width: 100%;
+				min-width: 1200px;
+			}
+
+			body {
+				margin: 0;
+				min-height: 100vh;
+			}
+
+			.small-input {
+				width: 120px;
+				padding: 2px 4px;
+				font-size: 12px;
+			}
+
+			.small-btn {
+				padding: 2px 6px;
+				font-size: 12px;
+			}
+
+
+			#wave-canvas {
+				opacity: 0;
+				position: fixed;
+				bottom: 0;
+				left: 0;
+				width: 100%;
+				height: 120px;
+				/* 海浪高度 */
+				z-index: -1;
+			}
+
+			#yzs {
+				opacity: 0;
+				position: fixed;
+				bottom: -10px;
+				left: -30px;
+				width: 15%;
+				height: 30%;
+				z-index: -1;
+			}
+
+			.hscard {
+				width: 48%;
+				height: 340px;
+				margin-right: 1%;
+				margin-left: 1%;
+			}
+		</style>
 		<link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
 		<script src="jquery-3.7.1.min.js"></script>
 		<script src="tailwind.js"></script>
@@ -57,74 +70,82 @@
 	<body class="bg-gray-50 min-h-screen py-6">
 		<div class="max-w-8xl mx-auto px-4">
 			<!-- 标题 -->
-			<div class="flex flex-col md:flex-row gap-6">
+			<div class="flex flex-col md:flex-row gap-6 items-start">
 				<!-- 左侧：平台和店铺输入区 -->
 				<div class="w-full md:w-1/5 bg-white rounded-xl shadow-md p-6">
-				    <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center">
-				        <i class="fa fa-cogs text-indigo-500 mr-2"></i>基本信息
-				    </h3>
-				
-				    <div class="space-y-4">
-				        <div>
-				            <label for="globalPlatform" class="block text-gray-700 font-medium mb-1">选择平台：</label>
-				            <select id="globalPlatform" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
-				                <!-- JS动态填充 -->
-				            </select>
-				        </div>
-				
-				        <div>
-				            <label for="orderVersion" class="block text-gray-700 font-medium mb-1">版本类型：</label>
-				            <select id="orderVersion" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
-				                <option value="official">正式版</option>
-				                <option value="trial">试用版</option>
-				            </select>
-				        </div>
-				
-				        <div>
-				            <label for="globalShopName" class="block text-gray-700 font-medium mb-1">店铺名称：</label>
-				            <input type="text" id="globalShopName" placeholder="例如：松湖印橡旗舰店" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
-				            <p class="text-xs text-gray-500 mt-1">此信息将在所有功能中共享使用</p>
-				        </div>
-				
-				        <!-- 新增的两个按钮 -->
-				        <div class="flex flex-col gap-2 mt-6">
-				            <button id="getTokenBtn" class="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition-colors">
-				                <i class="fa fa-key mr-1"></i>获取Token
-				            </button>
-				            <button id="showChangelogBtn" class="bg-amber-600 text-white px-4 py-2 rounded-lg hover:bg-amber-700 transition-colors">
-				                <i class="fa fa-history mr-1"></i>查看更新日志
-				            </button>
-				        </div>
-				
-				        <div class="bg-blue-50 p-3 rounded-lg text-sm text-blue-700 mt-4" style="height: 100px;" id="specialNote">
-				            <!-- <p><i class="fa fa-info-circle mr-1"></i>特别说明：</p>
+					<h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+						<i class="fa fa-cogs text-indigo-500 mr-2"></i>基本信息
+					</h3>
+
+					<div class="space-y-4">
+						<div>
+							<label for="globalPlatform" class="block text-gray-700 font-medium mb-1">选择平台：</label>
+							<select id="globalPlatform"
+								class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+								<!-- JS动态填充 -->
+							</select>
+						</div>
+
+						<div>
+							<label for="orderVersion" class="block text-gray-700 font-medium mb-1">版本类型：</label>
+							<select id="orderVersion"
+								class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+								<option value="official">正式版</option>
+								<option value="trial">试用版</option>
+							</select>
+						</div>
+
+						<div>
+							<label for="globalShopName" class="block text-gray-700 font-medium mb-1">店铺名称：</label>
+							<input type="text" id="globalShopName" placeholder="例如：松湖印橡旗舰店"
+								class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+							<p class="text-xs text-gray-500 mt-1">此信息将在所有功能中共享使用</p>
+						</div>
+
+						<!-- 新增的两个按钮 -->
+						<div class="flex flex-col gap-2 mt-6">
+							<button id="getTokenBtn"
+								class="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition-colors">
+								<i class="fa fa-key mr-1"></i>获取Token
+							</button>
+							<button id="showChangelogBtn"
+								class="bg-amber-600 text-white px-4 py-2 rounded-lg hover:bg-amber-700 transition-colors">
+								<i class="fa fa-history mr-1"></i>查看更新日志
+							</button>
+						</div>
+
+						<div class="bg-blue-50 p-3 rounded-lg text-sm text-blue-700 mt-4"
+							id="specialNote">
+							<!-- <p><i class="fa fa-info-circle mr-1"></i>特别说明：</p>
 				            <p class="mt-1" >是谁创造了整个世界，是我们劳动群众！</p>
 							<p class="mt-1">一切归劳动者所有，哪能容得寄生虫！</p> -->
-				        </div>
-				    </div>
+						</div>
+					</div>
 				</div>
-				
+
 				<!-- 新增的更新日志弹窗 -->
-				<div id="changelogModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
-				    <div class="bg-white rounded-xl shadow-xl w-full max-w-3xl max-h-[80vh] flex flex-col">
-				        <div class="p-4 border-b border-gray-200 flex justify-between items-center">
-				            <h3 class="text-lg font-semibold text-gray-800">更新日志</h3>
-				            <button id="closeChangelogBtn" class="text-gray-500 hover:text-gray-700">
-				                <i class="fa fa-times text-xl"></i>
-				            </button>
-				        </div>
-				        <div id="changelogContent" class="p-4 overflow-y-auto flex-grow">
-				            <!-- README.md内容将在这里显示 -->
-				            <div class="flex items-center justify-center h-40 text-gray-500">
-				                <i class="fa fa-spinner fa-spin mr-2"></i>加载更新日志中...
-				            </div>
-				        </div>
-				        <div class="p-4 border-t border-gray-200 flex justify-end">
-				            <button id="closeChangelogBtn2" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-300 transition-colors">
-				                关闭
-				            </button>
-				        </div>
-				    </div>
+				<div id="changelogModal"
+					class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+					<div class="bg-white rounded-xl shadow-xl w-full max-w-3xl max-h-[80vh] flex flex-col">
+						<div class="p-4 border-b border-gray-200 flex justify-between items-center">
+							<h3 class="text-lg font-semibold text-gray-800">更新日志</h3>
+							<button id="closeChangelogBtn" class="text-gray-500 hover:text-gray-700">
+								<i class="fa fa-times text-xl"></i>
+							</button>
+						</div>
+						<div id="changelogContent" class="p-4 overflow-y-auto flex-grow">
+							<!-- README.md内容将在这里显示 -->
+							<div class="flex items-center justify-center h-40 text-gray-500">
+								<i class="fa fa-spinner fa-spin mr-2"></i>加载更新日志中...
+							</div>
+						</div>
+						<div class="p-4 border-t border-gray-200 flex justify-end">
+							<button id="closeChangelogBtn2"
+								class="bg-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-300 transition-colors">
+								关闭
+							</button>
+						</div>
+					</div>
 				</div>
 
 
@@ -132,181 +153,212 @@
 				<div class="w-full md:w-3/4">
 					<!-- 主标签切换 -->
 					<div class="flex mb-6 rounded-lg overflow-hidden shadow-sm">
-						<button class="main-tab bg-indigo-600 text-white px-4 py-3 flex-1 font-medium" data-target="orderTab">
+						<button class="main-tab bg-indigo-600 text-white px-4 py-3 flex-1 font-medium"
+							data-target="orderTab">
 							<i class="fa fa-shopping-cart mr-2"></i>订购话术
 						</button>
-						<button class="main-tab bg-gray-200 text-gray-700 px-4 py-3 flex-1 font-medium" data-target="authTab">
+						<!-- <button class="main-tab bg-gray-200 text-gray-700 px-4 py-3 flex-1 font-medium"
+							data-target="authTab">
 							<i class="fa fa-key mr-2"></i>授权话术
-						</button>
-						<button class="main-tab bg-gray-200 text-gray-700 px-4 py-3 flex-1 font-medium" data-target="tableTab">
+						</button> -->
+						<!-- <button class="main-tab bg-gray-200 text-gray-700 px-4 py-3 flex-1 font-medium"
+							data-target="tableTab">
 							<i class="fa fa-table mr-2"></i>生成垫付表格
-						</button>
-						<button class="main-tab bg-gray-200 text-gray-700 px-4 py-3 flex-1 font-medium" data-target="wdnmd">
+						</button> -->
+						<button class="main-tab bg-gray-200 text-gray-700 px-4 py-3 flex-1 font-medium"
+							data-target="wdnmd">
 							<i class="fa fa-table mr-2"></i>转换去重
 						</button>
 					</div>
-
-					<!-- 授权话术模块 -->
-					<div id="authTab" class="main-content hidden bg-white rounded-xl shadow-md p-6 mb-6">
-						<h2 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
-							<i class="fa fa-lock text-indigo-500 mr-2"></i>授权话术生成&nbsp;&nbsp;<span id="tmsqts" style="color: red;font-size: 10px;" hidden ></span>
-						</h2>
-
-						<div class="space-y-4">
-							<div>
-								<label for="authLink" class="block text-gray-700 font-medium mb-1">
-									授权链接（京东试用版自动处理）：
-								</label>
-								<textarea id="authLink" rows="3" placeholder="粘贴授权链接，例如：https://open-oauth.jd.com/..." class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"></textarea>
-								<p class="text-xs text-gray-500 mt-1">
-									仅京东试用版会自动处理链接，其他平台链接保持原样
-								</p>
-							</div>
-
-							<div class="flex flex-wrap gap-3">
-								<button id="generateAuthBtn" class="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 transition-colors">
-									<i class="fa fa-magic mr-1"></i>生成话术
-								</button>
-								<button id="clearAuthBtn" class="bg-gray-200 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-300 transition-colors">
-									<i class="fa fa-eraser mr-1"></i>清空
-								</button>
-								<button id="getsqlj" class="bg-gray-200 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-300 transition-colors">
-									<i class="">续费</i>授权链接
-								</button>
-							</div>
-
-							<div>
-								<label for="authResult" class="block text-gray-700 font-medium mb-1">生成结果（链接与文字已换行）：</label>
-								<textarea id="authResult" rows="5" readonly class="w-full px-4 py-3 border border-gray-300 rounded-lg bg-gray-50 focus:outline-none"></textarea>
-								
-							</div>
-
-							<button id="copyAuthBtn" class="w-full bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors">
-								<i class="fa fa-copy mr-1"></i>复制话术（含换行格式）
-							</button>
-
-							<div id="authMessage" class="mt-2"></div>
-						</div>
-					</div>
-
 					<!-- 订购话术模块 -->
-					<div id="orderTab" class="main-content bg-white rounded-xl shadow-md p-6 mb-6">
-						<h2 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
-							<i class="fa fa-credit-card text-green-500 mr-2"></i>订购话术生成<span style="color: red;font-size: 12px;">抖音1499暂不支持</span>
-						</h2>
+					<div id="orderTab" class="main-content flex flex-wrap bg-white rounded-xl shadow-md p-6 mb-6">
+						<div class="hscard">
+							<h2 class="text-xl font-semibold text-gray-800 m-1 flex items-center">
+								<i class="fa fa-credit-card text-green-500 mr-2"></i>订购话术生成<span
+									style="color: red;font-size: 12px;">抖音1499暂不支持</span>
+							</h2>
 
-						<div class="space-y-4">
-							<div>
-								<label for="orderLink" class="block text-gray-700 font-medium mb-1">订购链接（自动填充）：</label>
-								<input type="text" id="orderLink" readonly class="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-50 focus:outline-none">
+							<div class="space-y-4">
+								<div>
+									<textarea type="text" rows="2" style="font-size: 13px;"
+										placeholder="订购链接在此自动生成，如果有误，请联系刷新页面或找段榕堂" id="orderLink" readonly
+										class="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-50 focus:outline-none"></textarea>
+								</div>
+
+								<div class="flex flex-wrap gap-3">
+									<button id="generateOrderBtn"
+										class="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 transition-colors">
+										<i class="fa fa-magic mr-1"></i>生成话术
+									</button>
+									<button id="clearOrderBtn"
+										class="bg-gray-200 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-300 transition-colors">
+										<i class="fa fa-eraser mr-1"></i>清空
+									</button>
+								</div>
+
+								<div>
+									<textarea id="orderResult" placeholder="授权话术生成结果" rows="3" style="font-size: 13px;"
+										readonly
+										class="w-full px-4 py-3 border border-gray-300 rounded-lg bg-gray-50 focus:outline-none"></textarea>
+								</div>
+
+								<button id="copyOrderBtn" style="margin: 0%;"
+									class="w-full bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors">
+									<i class="fa fa-copy mr-1"></i>复制话术
+								</button>
+
+								<div id="orderMessage" style="margin: 0%;" ></div>
+							</div>
+						</div>
+						<div class="hscard">
+							<h2 class="text-xl font-semibold text-gray-800 m-1 flex items-center ">
+								<i class="fa fa-lock text-indigo-500 mr-2"></i>授权话术生成&nbsp;&nbsp;<span id="tmsqts"
+									style="color: red;font-size: 10px;" hidden></span>
+							</h2>
+							<div class="space-y-4">
+								<div>
+									<textarea id="authLink" rows="2" style="font-size: 13px;"
+										placeholder="粘贴授权链接，例如：https://open-oauth.jd.com/..."
+										class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"></textarea>
+									<!-- 	<p class="text-xs text-gray-500 mt-1">
+										仅京东试用版会自动处理链接，其他平台链接保持原样
+									</p> -->
+								</div>
+
+								<div class="flex flex-wrap gap-3">
+									<button id="generateAuthBtn"
+										class="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 transition-colors">
+										<i class="fa fa-magic mr-1"></i>生成话术
+									</button>
+									<button id="clearAuthBtn"
+										class="bg-gray-200 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-300 transition-colors">
+										<i class="fa fa-eraser mr-1"></i>清空
+									</button>
+									<!-- <button id="getsqlj"
+										class="bg-gray-200 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-300 transition-colors">
+										<i class="">续费</i>授权链接
+									</button> -->
+								</div>
+
+								<div>
+									<textarea id="authResult" placeholder="订购话术生成结果" rows="3" style="font-size: 13px;"
+										readonly
+										class="w-full px-4 py-3 border border-gray-300 rounded-lg bg-gray-50 focus:outline-none"></textarea>
+								</div>
+								<button id="copyAuthBtn" style="margin: 0%;"
+									class="w-full bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors">
+									<i class="fa fa-copy mr-1"></i>复制话术
+								</button>
+
+								<div id="authMessage" style="margin: 0%;"></div>
+							</div>
+						</div>
+						<div style="width: 100%;height: auto;">
+							<h2 class="text-xl font-semibold text-gray-800 m-2 flex items-center ">
+								<i class="fa fa-lock text-indigo-500 mr-2"></i>垫付表格生成&nbsp;&nbsp;<span id="tmsqts"
+									style="color: red;font-size: 10px;" hidden></span>
+							</h2>
+							<form id="orderForm" class="mb-3">
+
+								<!-- 第一行：所有输入框挤在一起，文字紧贴输入框 -->
+								<div class="flex flex-wrap items-center gap-3 text-sm mb-3">
+									<!-- 归属 -->
+									<div class="flex items-center">
+										<label for="ownership" class="whitespace-nowrap mr-1 text-gray-700">归属：</label>
+										<input type="text" id="ownership" value="直销" placeholder="例如：华东区"
+											class="w-[120px] px-2 py-1 border border-gray-300 rounded focus:outline-none focus:border-blue-500">
+									</div>
+
+									<!-- 客户名称 -->
+									<div class="flex items-center">
+										<label for="customerName"
+											class="whitespace-nowrap mr-1 text-red-500">客户名称：</label>
+										<input type="text" id="customerName" placeholder="请输入公司名称"
+											class="w-[250px] px-2 py-1 border border-gray-300 rounded focus:outline-none focus:border-red-500">
+									</div>
+									<div style="margin-left: auto;">
+										<!-- 申请人 -->
+										<div class="flex items-center ml-2">
+											<label for="defaultApplicant"
+												class="whitespace-nowrap mr-1 text-gray-700">申请人：</label>
+											<input type="text" id="defaultApplicant" placeholder="张三"
+												class="w-[90px] px-2 py-1 border border-gray-300 rounded focus:outline-none focus:border-blue-500">
+											<label for="defaultPayer"
+												class="whitespace-nowrap m-1  text-gray-700 mr-l">付款人：</label>
+											<input type="text" id="defaultPayer" value="郑景骏" placeholder="郑景骏"
+												class="w-[90px] px-2 py-1 border border-gray-300 rounded focus:outline-none focus:border-blue-500">
+											<span id="settingsMessage" class="text-green-600 text-xs mr-2"></span>
+										</div>
+									</div>
+								</div>
+
+								<!-- 第二行：所有按钮挤在一起 -->
+								<div class="flex items-center gap-2 mb-2">
+									<!-- 添加按钮 -->
+									<button type="submit"
+										class="bg-blue-600 text-white px-10 py-1.5 text-sm rounded hover:bg-blue-700 transition-colors">
+										<i class="fa fa-plus-circle mr-1"></i>添加到表格
+									</button>
+
+									<!-- 复制按钮（移到了这里，默认禁用） -->
+									<button type="button" id="copyTableBtn" disabled
+										class="bg-green-600 text-white px-10 py-1.5 text-sm rounded hover:bg-green-700 transition-colors opacity-50 cursor-not-allowed">
+										<i class="fa fa-copy mr-1"></i>复制表格内容
+									</button>
+									<div style="margin-left: auto">
+										<button type="button" id="saveDefaultsBtn"
+											class="bg-gray-600 text-white px-10 py-1.5 text-sm rounded hover:bg-gray-700 transition-colors">
+											保存默认值
+										</button>
+									</div>
+								</div>
+
+								<div id="tableMessage" class="text-red-500 text-sm mb-2"></div>
+							</form>
+
+							<!-- 第三行：表格区域 (去掉外层多余的容器限制，直接铺满) -->
+							<div class="overflow-x-auto border border-gray-200 rounded">
+								<table class="min-w-full bg-white text-sm">
+									<thead>
+										<tr class="bg-gray-100 text-gray-600 text-xs uppercase leading-normal">
+											<th class="border-b border-gray-200 px-2 py-2 text-left">付款日期</th>
+											<th class="border-b border-gray-200 px-2 py-2 text-left">付款人</th>
+											<th class="border-b border-gray-200 px-2 py-2 text-left">申请日期</th>
+											<th class="border-b border-gray-200 px-2 py-2 text-left">客户名称</th>
+											<th class="border-b border-gray-200 px-2 py-2 text-left">资金用处</th>
+											<th class="border-b border-gray-200 px-2 py-2 text-left">平台类型</th>
+											<th class="border-b border-gray-200 px-2 py-2 text-left">店铺名称</th>
+											<th class="border-b border-gray-200 px-2 py-2 text-left">归属</th>
+											<th class="border-b border-gray-200 px-2 py-2 text-left">出帐金额</th>
+											<th class="border-b border-gray-200 px-2 py-2 text-left">版本</th>
+											<th class="border-b border-gray-200 px-2 py-2 text-left">申请人</th>
+											<th class="border-b border-gray-200 px-2 py-2 text-left">备注</th>
+											<th class="border-b border-gray-200 px-2 py-2 text-left">是否结算</th>
+										</tr>
+									</thead>
+									<tbody id="orderTableBody">
+										<!-- JS动态添加行 -->
+									</tbody>
+								</table>
 							</div>
 
-							<div class="flex flex-wrap gap-3">
-								<button id="generateOrderBtn" class="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 transition-colors">
-									<i class="fa fa-magic mr-1"></i>生成话术
-								</button>
-								<button id="clearOrderBtn" class="bg-gray-200 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-300 transition-colors">
-									<i class="fa fa-eraser mr-1"></i>清空
-								</button>
-								<button id="generateTableFromOrderBtn" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors">
-									<i class="fa fa-table mr-1"></i>生成垫付表格数据
-								</button>
-							</div>
-
-							<div>
-								<label for="orderResult" class="block text-gray-700 font-medium mb-1">生成结果（链接与文字已换行）：</label>
-								<textarea id="orderResult" rows="5" readonly class="w-full px-4 py-3 border border-gray-300 rounded-lg bg-gray-50 focus:outline-none"></textarea>
-							</div>
-
-							<button id="copyOrderBtn" class="w-full bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors">
-								<i class="fa fa-copy mr-1"></i>复制话术（含换行格式）
-							</button>
-
-							<div id="orderMessage" class="mt-2"></div>
+							<p class="text-xs text-gray-400 mt-2">
+								* 提示：表格复制后可直接粘贴到 Excel 中。
+							</p>
 						</div>
 					</div>
 					<!-- 批量修改税号模块 -->
 					<div id="wdnmd" class="main-content hidden bg-white rounded-xl shadow-md p-6 mb-6">
-						<iframe id="SCCRMBG" src="转换去重.html" width="100%" height="600" frameborder="0" scrolling="auto" title="目标网页标题"></iframe>
+						<iframe id="SCCRMBG" src="转换去重.html" width="100%" height="600" frameborder="0" scrolling="auto"
+							title="目标网页标题"></iframe>
 					</div>
 					<!-- 生成表格模块 -->
-					<div id="tableTab" class="main-content hidden bg-white rounded-xl shadow-md p-6 mb-6">
-						<form id="orderForm" class="space-y-4 mb-6">
-							<div class="grid md:grid-cols-2 gap-4">
-								<div>
-									<label for="ownership" class="block text-gray-700 font-medium mb-1">归属：</label>
-									<input type="text" id="ownership" placeholder="例如：华东区/张三" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-								</div>
-								<div>
-									<label for="customerName" class="block text-gray-700 font-medium mb-1" style="color: red;">客户名称：</label>
-									<input type="text" id="customerName" placeholder="例如：XX贸易公司" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-								</div>
-							</div>
 
-							<div class="bg-gray-50 p-4 rounded-lg">
-								<div class="grid md:grid-cols-2 gap-4">
-									<div>
-										<label for="defaultApplicant" class="block text-gray-700 font-medium mb-1">申请人：</label>
-										<input type="text" id="defaultApplicant" placeholder="例如：张三" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-									</div>
-									<div>
-										<label for="defaultPayer" class="block text-gray-700 font-medium mb-1">付款人：</label>
-										<input type="text" id="defaultPayer" placeholder="例如：郑景骏" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-									</div>
-								</div>
-								<div class="mt-3 flex">
-									<button type="button" id="saveDefaultsBtn" class="bg-gray-600 text-white px-4 py-2 rounded-lg hover:bg-gray-700 transition-colors text-sm">
-										<i class="fa fa-save mr-1"></i>保存默认值
-									</button>
-									<div id="settingsMessage" class="ml-3"></div>
-								</div>
-							</div>
-
-							<button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors">
-								<i class="fa fa-plus-circle mr-1"></i>添加到表格
-							</button>
-						</form>
-
-						<div id="tableMessage" class="mb-4"></div>
-
-						<div class="table-container">
-							<table class="min-w-full bg-white">
-								<thead>
-									<tr class="bg-gray-100 text-gray-600 uppercase text-sm leading-normal">
-										<th class="border border-gray-200 px-4 py-3 text-left">付款日期</th>
-										<th class="border border-gray-200 px-4 py-3 text-left">付款人</th>
-										<th class="border border-gray-200 px-4 py-3 text-left">申请日期</th>
-										<th class="border border-gray-200 px-4 py-3 text-left">客户名称</th>
-										<th class="border border-gray-200 px-4 py-3 text-left">资金用处</th>
-										<th class="border border-gray-200 px-4 py-3 text-left">平台类型</th>
-										<th class="border border-gray-200 px-4 py-3 text-left">店铺名称</th>
-										<th class="border border-gray-200 px-4 py-3 text-left">归属</th>
-										<th class="border border-gray-200 px-4 py-3 text-left">出帐金额</th>
-										<th class="border border-gray-200 px-4 py-3 text-left">版本</th>
-										<th class="border border-gray-200 px-4 py-3 text-left">申请人</th>
-										<th class="border border-gray-200 px-4 py-3 text-left">备注</th>
-										<th class="border border-gray-200 px-4 py-3 text-left">是否结算</th>
-									</tr>
-								</thead>
-								<tbody id="orderTableBody">
-									<!-- JS动态添加行 -->
-								</tbody>
-							</table>
-						</div>
-						
-						<div class="mt-4">
-							<button id="copyTableBtn" disabled class="w-full bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors opacity-50 cursor-not-allowed">
-								<i class="fa fa-copy mr-2"></i>复制表格内容
-							</button>
-							<p class="text-xs text-gray-500 mt-2 text-center">
-								复制后可直接粘贴到Excel/Google Sheets中
-							</p>
-						</div>
-					</div>
 				</div>
 			</div>
 		</div>
 		<canvas id="wave-canvas"></canvas>
 		<img src="yezi.png" id="yzs" />
+		<script></script>
 	</body>
 </html>
