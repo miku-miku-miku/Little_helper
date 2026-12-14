@@ -387,7 +387,7 @@ $(function(){
             douyin: {
                 name: "抖音",
                 order: {
-                    officialUrl: "https://fuwu.jinritemai.com/detail?from=isv.promotion&service_id=21291&promotionIdCode=CgYIASAHKAESXgpczTz5waQ4TaJoqM11DdaHYW9oY2ahaHa5c4IczE3veAEIRpVHubx3fXtTZQNKqyAWpl1EyGS1tU%2F2ZJz6CJYATN9FBszcKIO%2BIe3jwF6PXv%2BJ%2FjbExxZKXrqnaDcaAA%3D%3D",
+                    officialUrl: "https://fuwu.jinritemai.com/detail?from=isv.promotion&service_id=21291&promotionIdCode=CgYIASAHKAESXgpceb0YANZzoSKpCRr7jNuwE6gO63D13Xoh2CScNOpIBiGaalxZddK%2FRwydzGS85z61j%2Bi9yfB52hRg670kfJPUdmIxqKQ0m%2BYldv7B1wlQ6BpEVK4zYySMq%2FzxomkaAA%3D%3D",
                     trialUrl: ""
                 },
                 hasTrial: false
