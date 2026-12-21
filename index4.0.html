@@ -114,8 +114,7 @@
 							</button>
 						</div>
 
-						<div class="bg-blue-50 p-3 rounded-lg text-sm text-blue-700 mt-4"
-							id="specialNote">
+						<div class="bg-blue-50 p-3 rounded-lg text-sm text-blue-700 mt-4" id="specialNote">
 							<!-- <p><i class="fa fa-info-circle mr-1"></i>特别说明：</p>
 				            <p class="mt-1" >是谁创造了整个世界，是我们劳动群众！</p>
 							<p class="mt-1">一切归劳动者所有，哪能容得寄生虫！</p> -->
@@ -161,10 +160,10 @@
 							data-target="authTab">
 							<i class="fa fa-key mr-2"></i>授权话术
 						</button> -->
-						<!-- <button class="main-tab bg-gray-200 text-gray-700 px-4 py-3 flex-1 font-medium"
+						<button class="main-tab bg-gray-200 text-gray-700 px-4 py-3 flex-1 font-medium"
 							data-target="tableTab">
-							<i class="fa fa-table mr-2"></i>生成垫付表格
-						</button> -->
+							<i class="fa fa-table mr-2"></i>订单状态
+						</button>
 						<button class="main-tab bg-gray-200 text-gray-700 px-4 py-3 flex-1 font-medium"
 							data-target="wdnmd">
 							<i class="fa fa-table mr-2"></i>转换去重
@@ -207,7 +206,7 @@
 									<i class="fa fa-copy mr-1"></i>复制话术
 								</button>
 
-								<div id="orderMessage" style="margin: 0%;" ></div>
+								<div id="orderMessage" style="margin: 0%;"></div>
 							</div>
 						</div>
 						<div class="hscard">
@@ -352,13 +351,16 @@
 						<iframe id="SCCRMBG" src="转换去重.html" width="100%" height="600" frameborder="0" scrolling="auto"
 							title="目标网页标题"></iframe>
 					</div>
-					<!-- 生成表格模块 -->
-
+					<!-- 订单状态模块 -->
+					<div id="tableTab" class="main-content hidden bg-white rounded-xl shadow-md p-6 mb-6">
+						<iframe id="apijk" src="apijk.html" width="100%" height="600" frameborder="0" scrolling="auto"
+							title="目标网页标题"></iframe>
+					</div>
 				</div>
 			</div>
 		</div>
 		<canvas id="wave-canvas"></canvas>
 		<img src="yezi.png" id="yzs" />
-		<script></script>
+		<script src="apijk.js"></script>
 	</body>
 </html>

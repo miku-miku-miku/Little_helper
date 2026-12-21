@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>订单发票查询系统</title>
+    <style>
+        /* ================= 基础重置与全局样式 ================= */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f4f6f8;
+            color: #333;
+            padding: 20px;
+            font-size: 14px;
+        }
+
+        /* ================= 顶部查询区 ================= */
+        .search-bar {
+            background: #fff;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 15px;
+			flex-wrap:wrap;        }
+        .search-bar input {
+            flex: 1;
+            max-width: 300px;
+            padding: 8px 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            outline: none;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+        .search-bar input:focus { border-color: #007bff; }
+        
+        .btn {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.2s;
+            color: #fff;
+        }
+        .btn-primary { background-color: #007bff; }
+        .btn-primary:hover { background-color: #0056b3; }
+        .btn-primary:disabled { background-color: #99c2ff; cursor: not-allowed; }
+        
+        .btn-secondary { background-color: #6c757d; display: none; }
+        .btn-secondary:hover { background-color: #5a6268; }
+
+        /* ================= 历史标签页（Tabs） ================= */
+        .tabs-container {
+            display: flex;
+            gap: 5px;
+            overflow-x: auto;
+            margin-bottom: -1px; 
+            padding-bottom: 1px;
+        }
+        .tabs-container::-webkit-scrollbar { height: 4px; }
+        .tabs-container::-webkit-scrollbar-thumb { background: #ccc; border-radius: 2px; }
+        
+        .tab-btn {
+            padding: 8px 16px;
+            background: #e9ecef;
+            border: 1px solid #ccc;
+            border-bottom: none;
+            border-radius: 6px 6px 0 0;
+            cursor: pointer;
+            font-size: 13px;
+            color: #555;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+        .tab-btn:hover { background: #dee2e6; }
+        .tab-btn.active {
+            background: #fff;
+            color: #007bff;
+            font-weight: bold;
+            border-bottom: 1px solid #fff; 
+            box-shadow: 0 -2px 4px rgba(0,0,0,0.05);
+        }
+
+        /* ================= 数据展示面板 ================= */
+        .data-panel {
+            background: #fff;
+            border: 1px solid #ccc;
+            border-radius: 0 8px 8px 8px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            display: none; 
+        }
+        .data-panel.active { display: block; }
+
+        /* 模块标题 */
+        .section-title {
+            font-size: 15px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 2px solid #eee;
+        }
+
+        /* ================= 表格样式 ================= */
+        .table-wrapper { margin-bottom: 20px; }
+        
+        /* 订单信息网格布局 - 一行 8 列 (4组 Key-Value) */
+        .order-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr); 
+            gap: 1px; 
+            background-color: #e5e7eb; 
+            border: 1px solid #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .order-item { display: flex; background-color: #fff; }
+        .order-item.message-item { grid-column: 1 / -1; }
+        .order-key {
+            width: 40%;
+            background: #f8f9fa;
+            padding: 6px 10px;
+            font-weight: 500;
+            color: #555;
+            border-right: 1px solid #e5e7eb;
+            font-size: 13px;
+            word-break: break-all;
+        }
+        .order-val {
+            width: 60%;
+            padding: 6px 10px;
+            word-break: break-all;
+            font-size: 13px;
+        }
+
+        /* 发票信息使用标准表格 */
+        .invoice-table { width: 100%; border-collapse: collapse; }
+        .invoice-table th, .invoice-table td {
+            border: 1px solid #ddd;
+            padding: 8px 12px;
+            text-align: left;
+            word-break: break-all;
+            font-size: 13px;
+        }
+        .invoice-table th { background: #f8f9fa; font-weight: 500; color: #555; }
+        .highlight-money { color: #d9534f; font-weight: bold; }
+
+        /* 无数据空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 50px 0;
+            color: #999;
+            font-size: 15px;
+        }
+
+        /* ================= 报文悬浮窗（重点改造） ================= */
+        .raw-json-modal {
+            display: none; /* 默认隐藏 */
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(0, 0, 0, 0.4); /* 半透明遮罩 */
+            z-index: 9999;
+            /* 使用 Flex 居中，稍微偏上 */
+            align-items: flex-start;
+            justify-content: center;
+            padding-top: 10vh; 
+        }
+        
+        .modal-content {
+            background: #fff;
+            width: 80%;
+            max-width: 800px;
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            animation: dropIn 0.3s ease-out;
+        }
+
+        @keyframes dropIn {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            background: #f8f9fa;
+            padding: 12px 20px;
+            border-bottom: 1px solid #ddd;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: #999;
+            cursor: pointer;
+            line-height: 1;
+            transition: color 0.2s;
+        }
+        .close-btn:hover { color: #dc3545; }
+
+        .raw-json-area {
+            width: 100%;
+            height: 60vh; /* 高度占屏幕 60% */
+            padding: 15px;
+            border: none;
+            font-family: Consolas, Monaco, monospace;
+            font-size: 13px;
+            background: #fff;
+            color: #333;
+            resize: none;
+            outline: none;
+        }
+		#rawJson{
+			 width: 50%;
+		}
+    </style>
+	<!-- <script src="apijk.js"></script> -->
+</head>
+<body>
+
+    <!-- 顶部搜索 -->
+    <div class="search-bar">
+		<div style="width: 30%;">
+        <input type="text" id="searchInput" placeholder="输入订单号进行查询..." style="margin-bottom: 2%;width: 80%;">
+        <button id="searchBtn" class="btn btn-primary" style="margin-bottom: 2%;">查询订单</button>
+		<!-- <input type="text" id="dpmcsearchInput" placeholder="输入店铺名称进行查询..." style="margin-bottom: 2%;width: 80%;">
+		<button id="dpmcsearchBtn" class="btn btn-primary" style="margin-bottom: 2%;">查询店铺</button> -->
+       </div>
+		<div style="width: 68%;">
+			 <textarea placeholder="报文会显示在这....." id="rawJson" style="margin-left:auto;height: 90px;width: 100%;"></textarea>
+		</div>
+		
+    </div>
+
+    <!-- 历史标签栏 -->
+    <div class="tabs-container" id="tabsContainer"></div>
+
+    <!-- 数据展示区 -->
+    <div class="data-panel" id="dataPanel">
+        
+        <!-- 订单信息 -->
+        <div class="table-wrapper">
+            <div class="section-title">订单信息</div>
+            <div class="order-grid" id="orderGrid"></div>
+        </div>
+
+        <!-- 发票信息 -->
+        <div class="table-wrapper">
+            <div class="section-title">发票信息</div>
+            <div class="invoice-wrapper" style="overflow-x: auto;">
+                <table class="invoice-table" id="invoiceTable"></table>
+            </div>
+        </div>
+
+		<!-- 店铺信息 -->
+		<!-- <div class="table-wrapper">
+		    <div class="section-title">店铺信息</div>
+		    <div class="invoice-wrapper" style="overflow-x: auto;">
+		        <table class="invoice-table" id="invoiceTable"></table>
+		    </div>
+		</div> -->
+    </div>
+
+    <!-- 空白提示 -->
+    <div class="empty-state" id="emptyState">
+        <p>请输入订单号进行查询，查询记录将保留在上方标签栏中。</p>
+    </div>
+
+    <script src="apijk.js">
+    </script>
+</body>
+</html>
